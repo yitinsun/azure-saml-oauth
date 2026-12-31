@@ -1,0 +1,17 @@
+target/
+.idea/
+*.iml
+node_modules/
+node_modules_broken*/
+dist/
+.vite/
+.env
+.env.*
+!.env.example
+**/credentials/*.key
+**/credentials/*.pk8
+**/saml/*.key
+**/saml/*.pk8
+# Test fixtures under backend/src/test/resources/saml are not production keys.
+!backend/src/test/resources/saml/*.key
+!backend/src/test/resources/saml/*.pk8

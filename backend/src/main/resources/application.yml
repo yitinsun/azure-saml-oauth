@@ -1,0 +1,67 @@
+server:
+  port: 8081
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: azure-saml-oauth
+  threads:
+    virtual:
+      enabled: true
+  main:
+    keep-alive: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          azure:
+            entity-id: "{baseUrl}/saml2/service-provider-metadata/{registrationId}"
+            acs:
+              location: "{baseUrl}/login/saml2/sso/{registrationId}"
+            assertingparty:
+              metadata-uri: ${AZURE_SAML_METADATA_URI}
+            signing:
+              credentials:
+                - private-key-location: classpath:credentials/sp.key
+                  certificate-location: classpath:credentials/sp.crt
+            singlelogout:
+              url: "{baseUrl}/logout/saml2/slo"
+              binding: POST
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID}/v2.0
+          audiences: api://${AZURE_API_CLIENT_ID}
+
+app:
+  frontend-origin: http://localhost:5173
+
+logging:
+  structured:
+    format:
+      console: ecs
+
+springdoc:
+  show-actuator: false
+  paths-to-exclude: /actuator/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState

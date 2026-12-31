@@ -1,0 +1,16 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        name: IDPSESSION
+
+idp:
+  entity-id: http://localhost:8080/saml2/idp/metadata
+  sso-url: http://localhost:8080/saml2/idp/sso
+  slo-url: http://localhost:8080/saml2/idp/slo
+  sp-acs-url: http://localhost:5173/login/saml2/sso/azure
+  sp-slo-url: http://localhost:5173/logout/saml2/slo
+  sp-entity-id: http://localhost:5173/saml2/service-provider-metadata/azure
+  key-location: classpath:credentials/idp.key
+  cert-location: classpath:credentials/idp.crt

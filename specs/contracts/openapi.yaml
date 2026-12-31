@@ -1,0 +1,360 @@
+openapi: 3.0.3
+info:
+  title: Azure SAML OAuth API
+  version: 0.1.0
+  description: >
+    SAML session status, public protocol catalog, and scoped registration records.
+    Matches specs/greenfield/PRD.md. SAML browser redirects are named in the PRD
+    and are not JSON operations. Swagger UI is a brownfield playbook, not this
+    contract. Password login on the SP is out of v1.
+servers:
+  - url: http://localhost:5173
+    description: Vite origin; proxy to the SP on 8081
+  - url: http://localhost:8081
+    description: SP direct
+paths:
+  /api/public/protocols:
+    get:
+      operationId: listProtocols
+      summary: Explain why SAML 2.0 and OAuth 2.0 are both used
+      tags: [Public]
+      responses:
+        '200':
+          description: Protocol catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProtocolNote'
+  /api/auth/me:
+    get:
+      operationId: currentSamlUser
+      summary: Read the SAML session principal
+      tags: [Saml]
+      security:
+        - samlSession: []
+      responses:
+        '200':
+          description: Current SAML user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SamlUser'
+        '401':
+          $ref: '#/components/responses/Problem401'
+  /api/registrations:
+    get:
+      operationId: listRegistrations
+      summary: List registration records
+      tags: [Registrations]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Registration list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationList'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+    post:
+      operationId: createRegistration
+      summary: Create a registration record
+      tags: [Registrations]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRegistrationRequest'
+      responses:
+        '201':
+          description: Record created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationRecord'
+        '400':
+          $ref: '#/components/responses/Problem400'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+  /api/registrations/{id}:
+    get:
+      operationId: getRegistration
+      summary: Read one registration record
+      tags: [Registrations]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+      responses:
+        '200':
+          description: One record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationRecord'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+        '404':
+          $ref: '#/components/responses/Problem404'
+    delete:
+      operationId: deleteRegistration
+      summary: Delete one registration record
+      tags: [Registrations]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+      responses:
+        '200':
+          description: Record deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteResult'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+        '404':
+          $ref: '#/components/responses/Problem404'
+  /api/registrations/admin/audit:
+    get:
+      operationId: adminAudit
+      summary: Read the registration audit summary
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Audit summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditSummary'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+  /api/registrations/admin/{id}/approve:
+    post:
+      operationId: approveRegistration
+      summary: Approve a pending registration record
+      tags: [Admin]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+      responses:
+        '200':
+          description: Record approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApproveResult'
+        '401':
+          $ref: '#/components/responses/Problem401'
+        '403':
+          $ref: '#/components/responses/Problem403Scope'
+        '404':
+          $ref: '#/components/responses/Problem404'
+  /actuator/health:
+    get:
+      operationId: health
+      summary: Aggregate health
+      tags: [Health]
+      responses:
+        '200':
+          description: Health document
+  /actuator/health/liveness:
+    get:
+      operationId: liveness
+      summary: Process liveness
+      tags: [Health]
+      responses:
+        '200':
+          description: Process is live
+  /actuator/health/readiness:
+    get:
+      operationId: readiness
+      summary: Process readiness
+      tags: [Health]
+      responses:
+        '200':
+          description: Process is ready
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    samlSession:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+  parameters:
+    RegistrationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Problem400:
+      description: Invalid body
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem401:
+      description: Authentication failed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem403Scope:
+      description: Insufficient scope
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Problem404:
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    ProtocolNote:
+      type: object
+      additionalProperties: false
+      required: [protocol, role, whyNeeded]
+      properties:
+        protocol:
+          type: string
+        role:
+          type: string
+        whyNeeded:
+          type: string
+    SamlUser:
+      type: object
+      additionalProperties: false
+      required: [name, idp, attributes, authorities, protocol, factor]
+      properties:
+        name:
+          type: string
+        idp:
+          type: string
+        attributes:
+          type: object
+          additionalProperties: true
+        authorities:
+          type: array
+          items:
+            type: string
+        protocol:
+          type: string
+          example: SAML 2.0
+        factor:
+          type: string
+          example: FACTOR_SAML_RESPONSE
+    CreateRegistrationRequest:
+      type: object
+      additionalProperties: false
+      required: [serviceName]
+      properties:
+        serviceName:
+          type: string
+          minLength: 2
+          maxLength: 80
+    RegistrationRecord:
+      type: object
+      additionalProperties: false
+      required: [id, serviceName, owner, status, createdAt]
+      properties:
+        id:
+          type: string
+        serviceName:
+          type: string
+        owner:
+          type: string
+        status:
+          type: string
+          enum: [PENDING_REVIEW, APPROVED]
+        createdAt:
+          type: string
+          format: date-time
+    RegistrationList:
+      type: object
+      additionalProperties: false
+      required: [protocol, caller, audience, scopes, items]
+      properties:
+        protocol:
+          type: string
+          example: OAuth 2.0
+        caller:
+          type: string
+        audience:
+          type: array
+          items:
+            type: string
+        scopes:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RegistrationRecord'
+    DeleteResult:
+      type: object
+      additionalProperties: false
+      required: [deleted]
+      properties:
+        deleted:
+          type: string
+    AuditSummary:
+      type: object
+      additionalProperties: false
+      required: [auditor, totalRegistrations, policy, timestamp]
+      properties:
+        auditor:
+          type: string
+        totalRegistrations:
+          type: integer
+        policy:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ApproveResult:
+      type: object
+      additionalProperties: false
+      required: [approvedBy, record]
+      properties:
+        approvedBy:
+          type: string
+        record:
+          $ref: '#/components/schemas/RegistrationRecord'
+    Problem:
+      type: object
+      description: RFC 9457 problem detail. type is about:blank.
+      required: [title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string

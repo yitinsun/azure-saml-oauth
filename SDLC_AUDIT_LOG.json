@@ -1,0 +1,114 @@
+[
+  {
+    "timestamp": "2026-12-31T17:50:00Z",
+    "stage": "REQUIREMENTS",
+    "action_taken": "Wrote specs/greenfield/PRD.md, specs/contracts/openapi.yaml, specs/domain/glossary.md, and specs/frontend/PRD.md from .notes/saml-oauth-01.md, .notes/saml-oauth-02.md, and .notes/saml-oauth-03.md. Paths: public protocols, SAML /me, scoped registrations, and health.",
+    "upstream_dependency": "specs/greenfield/PRD.md",
+    "upstream_dependency_hash": "62F128AE10CCE14BF3551698DD9E8143A029513C3EF3C24F214FF0704BAE596B",
+    "rationale": "Gate 1 requires every functional requirement to map to a named API signature. Specs win over the design notes."
+  },
+  {
+    "timestamp": "2026-12-31T17:50:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Wrote SYSTEM_DESIGN.md, TECH_STACK.md, TESTING_PLAN.md, INSTRUCTIONS.md, ORCHESTRATION_MANIFEST.md, rules, AGENTS.md, brownfield playbooks, frontend specs, scenarios, and .assets maps. Gate 2 remains unapproved. No backend/pom.xml, backend/src, idp-server, auth-server, or frontend implementation files were created.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "EC7D815A76D2A6DA66F0E348AAE3DBFA71E7327CFACDB727D1C704F810787191",
+    "rationale": "Stage 2 records the dual filter chains, Entra JWT validation, in-memory store, and the dependency allow-list. Stage 3 stays locked until a person writes the Gate 2 approval line."
+  },
+  {
+    "timestamp": "2026-12-31T17:50:00Z",
+    "stage": "ARCHITECTURE",
+    "action_taken": "Rewrote .assets/SDD-Structure.txt as this project's SDD map. specs/frontend/DESIGN.md records Control Center style and the original human-figure avatar. No frontend/src or frontend/package.json files were created.",
+    "upstream_dependency": "specs/frontend/DESIGN.md",
+    "upstream_dependency_hash": "5331E6AAD92675F40E670E4C9FC3669F4E4AF0BE911DC96EBB734F54255FCF60",
+    "rationale": "The React client waits until mvn clean test from backend/ is green. Page style follows the public Control Center site. The signed-in header shows an original SVG human-figure portrait."
+  },
+  {
+    "timestamp": "2026-12-31T18:10:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "After GATE2_APPROVAL.txt contained [APPROVED: yitin], generated backend config, RegistrationService, dual SecurityConfig, controllers, idp-server, and auth-server. application.yml names AZURE_TENANT_ID, AZURE_API_CLIENT_ID, and AZURE_SAML_METADATA_URI as placeholders only. PKCS#8 credential files were generated locally and are not committed.",
+    "upstream_dependency": "specs/greenfield/SYSTEM_DESIGN.md",
+    "upstream_dependency_hash": "EC7D815A76D2A6DA66F0E348AAE3DBFA71E7327CFACDB727D1C704F810787191",
+    "rationale": "Stage 3 implements the dual filter chains, in-memory store, and local companions named in the design."
+  },
+  {
+    "timestamp": "2026-12-31T18:15:00Z",
+    "stage": "REPAIR",
+    "action_taken": "Made SecurityConfig.scopesOf public after RegistrationController could not compile against a package-private method. Re-ran mvn clean test from backend/.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "97A46167D942B0BB3C565DE54828AFC666F505105EA40C42D0B5B2951F9C5F03",
+    "rationale": "Gate 4 requires a compiling suite. Repairing the implementation to match the current contract does not need a new signature."
+  },
+  {
+    "timestamp": "2026-12-31T18:16:00Z",
+    "stage": "TESTING",
+    "action_taken": "Greenfield Gate 4: mvn clean test from backend/ completed with 24 tests, 0 failures, and JaCoCo line coverage at least 0.80. Tests used classpath SAML metadata and a test JWT decoder.",
+    "upstream_dependency": "specs/greenfield/TESTING_PLAN.md",
+    "upstream_dependency_hash": "97A46167D942B0BB3C565DE54828AFC666F505105EA40C42D0B5B2951F9C5F03",
+    "rationale": "A green Gate 4 means the backend is implemented. Tests must not call Microsoft Entra ID."
+  },
+  {
+    "timestamp": "2026-12-31T18:25:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Generated the React client from specs/frontend/: protocol cards, SAML sign-in, in-memory OAuth token, registration panel, CSRF logout, and the original HumanAvatar portrait. npm test passed with 6 tests and 3 skipped integration cases.",
+    "upstream_dependency": "specs/frontend/PRD.md",
+    "upstream_dependency_hash": "F5E5139E1BF82DF9CEA6A85028B70359BEE46EFE8999B77F8598ED995429F74F",
+    "rationale": "The React client starts only after backend Gate 4 is green and does not change the OpenAPI contract."
+  },
+  {
+    "timestamp": "2026-12-31T18:28:00Z",
+    "stage": "IMPLEMENTATION",
+    "action_taken": "Applied signed playbook specs/brownfield/01-add-swagger.md: springdoc-openapi-starter-webmvc-ui 3.3.0, OpenApiConfig, swagger path permits, actuator hidden from the UI. mvn clean test from backend/ succeeded.",
+    "upstream_dependency": "specs/brownfield/01-add-swagger.md",
+    "upstream_dependency_hash": "9A9E33343B715455C9DED62ECA220CFF96B85FE104AB46800EEDF31854DC348C",
+    "rationale": "GATE2_APPROVAL.txt contains [APPROVED: yitin] specs/brownfield/*.md. Playbook 01 is the signed high-impact dependency change."
+  },
+  {
+    "timestamp": "2026-12-31T18:31:00Z",
+    "stage": "TESTING",
+    "action_taken": "Applied specs/brownfield/02-legal-paths.md and added BrownfieldPathsTest. Unknown paths stay 404. mvn clean test from backend/ succeeded with 27 tests.",
+    "upstream_dependency": "specs/brownfield/02-legal-paths.md",
+    "upstream_dependency_hash": "E1834786A8168F6599EA2D34196B016BB733C3B5E8795340DA05F3AAD5B43583",
+    "rationale": "Playbook 02 adds no dependency and keeps the legal HTTP path list."
+  },
+  {
+    "timestamp": "2026-12-31T18:32:00Z",
+    "stage": "COMPLIANCE",
+    "action_taken": "Applied specs/brownfield/03-security-boundary.md as a confirmation pass: CSRF spa on the SAML chain, CSRF disabled only on /api/registrations/**, MSAL memoryStorage, in-memory access token, PKCS#8 keys untracked, application.yml placeholders only.",
+    "upstream_dependency": "specs/brownfield/03-security-boundary.md",
+    "upstream_dependency_hash": "AC82857D46A9D846FB2E76AFBA939FAC58F5F8A31798D9AD6923BDE1147A7BF0",
+    "rationale": "Playbook 03 confirms the signed security boundary and adds no dependency."
+  },
+  {
+    "timestamp": "2026-12-31T18:34:26Z",
+    "stage": "TESTING",
+    "action_taken": "Applied specs/brownfield/04-refine.md by adding swagger-config coverage above the mandatory matrix. Final mvn clean test from backend/: 27 tests, 0 failures, JaCoCo line ratio 0.8169642857142857 from jacoco.csv (183 covered, 41 missed).",
+    "upstream_dependency": "specs/brownfield/04-refine.md",
+    "upstream_dependency_hash": "BC26AE2188E1074A2F2F16025A205F5790B6F36C890DBD979D548D0CA5C7BDC5",
+    "rationale": "Playbook 04 allows an extra test and still uses mvn clean test as the exit check. Coverage is copied from the real CSV."
+  },
+  {
+    "timestamp": "2026-12-31T18:35:00Z",
+    "stage": "RELEASE",
+    "action_taken": "Wrote start-dev.ps1 for Azure and Local startup. PKCS#8 generation names credential files only. Scenario Outputs record measured Gate 4 and brownfield results.",
+    "upstream_dependency": "specs/greenfield/INSTRUCTIONS.md",
+    "upstream_dependency_hash": "0E25408F547B7D1FD008517836A93AEEA719B1AE171878BB2C835D462FFB03D1",
+    "rationale": "Lineage records mutations without private keys, JWTs, SAML responses, or secret values."
+  },
+  {
+    "timestamp": "2026-12-31T18:48:29Z",
+    "stage": "REPAIR",
+    "action_taken": "Repaired local runtime so ACS stays on the Vite origin, companion session cookies do not overwrite the SP JSESSIONID, POST /logout leaves the /api base URL, and local PKCE resumes create/audit after the redirect. Re-ran mvn clean test from backend/: 27 tests, 0 failures, JaCoCo line ratio 0.8133333333333334 from jacoco.csv (183 covered, 42 missed).",
+    "upstream_dependency": "specs/frontend/TECH_STACK.md",
+    "upstream_dependency_hash": "2D21454C5B6D9D7185EF076CF4E79B2D7CCA426836D91F13B31E63901A6C4682",
+    "rationale": "The v1 pick keeps ACS, entity ID, and SLO on http://localhost:5173. Repairing the implementation to match that contract does not need a new signature."
+  },
+  {
+    "timestamp": "2026-12-31T19:14:08Z",
+    "stage": "REPAIR",
+    "action_taken": "Restyled the local IdP GET/POST /saml2/idp/sso HTML and the auto-post continue page in SamlIdpController with Control Center colors, labels above inputs, and the same POST fields to /saml2/idp/issue. CSS is inline so no new HTTP path was added.",
+    "upstream_dependency": "specs/frontend/DESIGN.md",
+    "upstream_dependency_hash": "5331E6AAD92675F40E670E4C9FC3669F4E4AF0BE911DC96EBB734F54255FCF60",
+    "rationale": "The local IdP login page is a browser surface. DESIGN.md is the style source. Form action and field names stay on the existing IdP contract."
+  }
+]
