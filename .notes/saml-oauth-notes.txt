@@ -1,0 +1,28 @@
+saml2-oauth2-app
+Design a project:
+1) Represent it's necessary to use SAML2 and OAuth2; Or to say, demonstrate why to use SAML2 and OAuth2;
+2) Implement saml service provider(SP) and identity provider(IdP), using port 8081 & port 8080;
+3) Backend	Java 21, Spring Boot 4.2.1, Spring Security 7.2.1, Maven, package com.yitinsun.registration;
+4) Frontend	Node.js 24, React 19.3, TypeScript 7.1, Vite 8.4, Axios 1.23.0;
+5) Represent the necessity to use SAML2 and OAuth2 in frontend UI;
+6) Refer to https://ashishsrivastav.com/blog/spring-security-saml-working-integration
+7) Refer the project C:\dev\ws\github\agenticAI\control-center-registration\1\control-center-registration
+8) Try to use beautiful human figure avatar in UI
+
+Based on .notes\*.md files, update .assets\SDD-Structure.txt and then generate markdown files:
+1) .\assets\SDD-Structure.txt is being pasted from another app and must be changed and further improved. It must be aligned to this project as SDD map;
+2) refer to project C:\dev\ws\github\agenticAI\control-center-registration\1\control-center-registration;
+3) Try the best to generate spec set, rules, and governance files against each other and against a new .assets/SDD-Structure.txt;
+4) Honor Gate 2: no backend/pom.xml or backend/src/** until GATE2_APPROVAL.txt contains [APPROVED: …];
+5) After GATE2_APPROVAL.txt containing [APPROVED: …], generate greenfield, brownfield, and then frontend/**/*
+6) Try to use beautiful human figure avatar in UI;
+7) no specific coding before every markdown file is ready;
+
+Check everything is ready to generate the code;
+Generate the code, and after after backend Gate 4 is green, go ahead to generate frontend and brownfield;
+
+Please push all code into https://github.com/yitinsun/azure-saml-oauth, 
+then deploy this app from https://github.com/yitinsun/azure-saml-oauth to the Azure account in the left browser window;
+then check all md files, update README.md, .assets\SDD-Summary-Report.md and .assets\Azure-SAML-OAuth-Guidelines.md,
+based on C:\dev\ws\github\agenticAI\control-center-registration\1\control-center-registration\.assets\*.md;
+If some file is missing, need to generate it; and then push it into https://github.com/yitinsun/azure-saml-oauth

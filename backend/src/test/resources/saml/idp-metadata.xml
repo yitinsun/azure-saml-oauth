@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.test/saml2/idp/metadata">
+  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <KeyDescriptor use="signing">
+      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
+        <X509Data><X509Certificate> MIIEKTCCApGgAwIBAgIUTf1ztptlV82f3FA+2/RLOY/UCXQwDQYJKoZIhvcNAQEL BQAwJDEiMCAGA1UEAwwZYXp1cmUtc2FtbC1vYXV0aC1pZHAtdGVzdDAeFw0yNjEy MzExODEwMDRaFw0yOTA0MDQxODEwMDRaMCQxIjAgBgNVBAMMGWF6dXJlLXNhbWwt b2F1dGgtaWRwLXRlc3QwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQDI fKaV1BAmbNKUlpWmbOXe9M2XTJDdEZMV/8u5LCCRJC/TdRcEwAVQLfiQ4Kd6zQn8 8KD+IsQY3LfTHDc5T6mg4bprTZ2o93hpynCrccwmZwkruy8KwOi2CFyP5mi1Gx01 Tm/BX9/8p+JQM2QmbKXs9dTU05Qy1C+6NXP8Qm1HpJXUgvTpCDbH0wqpQ5+gB7Bb CcjiU202HniEoS1BP+9uKs6I5y/7WAMWVctcQOpitNFLaf7dNyeaA4MrU/qwX+1m LUcqLu/wHRsTWoELWyyuf97PXt1oqUlMS3BY2T+dze/5CF9Qbe49OEOyXyThNA6+ SDslrgtJtcGEHolsvCeqS0zeV6h2yzzXrjJsRwl3XU3NtZ91kYdNGHnZILluTuY0 5AVecMUSZnM2mrhDug17BqH86pv4pZGHVgr98c01XuVFcbrchTDPS/v7JTRIUy9D LLRVh7lN7DumsX4EOK0+iudQb0+Rn9MpdLwWXg8ml2xN4eBeWfv9nVPx06I1Nn0C AwEAAaNTMFEwHQYDVR0OBBYEFGp6AEfCuWDXCXm/hnNCVLzblBUNMB8GA1UdIwQY MBaAFGp6AEfCuWDXCXm/hnNCVLzblBUNMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZI hvcNAQELBQADggGBADlbH//epmu1aOsqGz0q0OqEpb36yzZLApFkkcKrXqjW0Pvv NPAEk1tV//ZLaySkxT5tRKyh12GVc3sQ83FXBU2WrMcAkdHfVMdLqoU5WxRZe/lq 2/ucu/jCCFobgQw3JpqumRd4/Xy5cy0MPUdOSh64GPEa098hcvtoobci5p7B8ZIW uGGq0MIEDUOAoZLpq3SgT1hBJDiXNNrLBK5/uo7trHdthzK3vOwGnqOk5dDsVOia cqe1AbOd0dXbS3/2Uom38GgxpoqIaC293I9qxIPTufSoqUZzmsHfB8OJwsBMOLz3 fGNBz1umqzt9xEqlD01kz5CHV24xrxzmq/RBVF9PL4pl0N+Q8bbHQ9dGa60+UqcV wpoDA7McWstJ+mrq6wE7PzccX4MPttwhbNgX3HBmjpx+MPoM68KQ81vGMaTQBbuR LmdgvVrrr30wIsax73wc8sXvlDTZH+N3qn8PcdS0sqjFZgojRtXiYWlWgpOC3Jg/ IiFKJ29pH9QWg6P85Q== </X509Certificate></X509Data>
+      </KeyInfo>
+    </KeyDescriptor>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.test/saml2/idp/slo"/>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.test/saml2/idp/sso"/>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.test/saml2/idp/sso"/>
+  </IDPSSODescriptor>
+</EntityDescriptor>
