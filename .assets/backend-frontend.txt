@@ -1,0 +1,76 @@
+backend/                          # Spring Boot SP + OAuth2 resource server; package com.yitinsun.registration
+├── pom.xml                         # groupId com.yitinsun, artifact azure-saml-oauth
+└── src/
+    ├── main/
+    │   ├── java/com/yitinsun/registration/
+    │   │   ├── RegistrationApplication.java
+    │   │   ├── api/
+    │   │   │   ├── AuthStatusController.java       # GET /api/auth/me, GET /api/public/protocols
+    │   │   │   ├── RegistrationController.java     # /api/registrations/**
+    │   │   │   ├── CreateRegistrationRequest.java
+    │   │   │   ├── RegistrationRecord.java
+    │   │   │   ├── ProblemWriter.java
+    │   │   │   └── GlobalExceptionHandler.java     # RFC 9457 ProblemDetail
+    │   │   ├── application/
+    │   │   │   └── RegistrationService.java        # in-memory registration store
+    │   │   └── config/
+    │   │       ├── SecurityConfig.java             # dual chains: JWT API + SAML session
+    │   │       ├── OpenApiConfig.java              # signed springdoc info; same-origin server
+    │   │       └── ObservabilityConfig.java
+    │   └── resources/
+    │       ├── application.yml                     # ${AZURE_TENANT_ID} ${AZURE_API_CLIENT_ID} ${AZURE_SAML_METADATA_URI}
+    │       ├── application-local.yml               # profile local; IdP :8080 and AS :8082
+    │       └── credentials/
+    │           ├── sp.key                          # PKCS#8; do not commit
+    │           └── sp.crt
+    └── test/
+        ├── resources/
+        │   └── application.yml                     # test issuer, audience, mock JWT decoder
+        └── java/com/yitinsun/registration/
+            ├── api/SamlOauthLocalFlowTest.java     # /me 401, registrations 401/403/200, unknown 404
+            ├── api/BrownfieldPathsTest.java
+            ├── application/RegistrationServiceTest.java
+            └── config/SamlAuthorityConverterTest.java
+idp-server/                       # local SAML IdP; package com.yitinsun.idp; port 8080
+├── pom.xml
+└── src/main/
+    ├── java/com/yitinsun/idp/
+    │   ├── IdpApplication.java
+    │   ├── SamlCodec.java
+    │   └── SamlIdpController.java
+    └── resources/
+        ├── application.yml
+        └── credentials/
+            ├── idp.key                             # PKCS#8; do not commit
+            └── idp.crt
+auth-server/                      # local OAuth AS; package com.yitinsun.authserver; port 8082
+├── pom.xml
+└── src/main/
+    ├── java/com/yitinsun/authserver/
+    │   ├── AuthServerApplication.java
+    │   └── AuthorizationServerConfig.java
+    └── resources/
+        └── application.yml
+frontend/                         # React client; started after backend Gate 4 is green
+├── package.json
+├── package-lock.json
+├── index.html
+├── vite.config.ts                  # proxies /api, /saml2, /login/saml2, /logout to localhost:8081
+├── tsconfig.json
+└── src/
+    ├── main.tsx
+    ├── vite-env.d.ts
+    ├── setupTests.ts
+    ├── styles.css
+    ├── App.tsx                     # protocol cards, signed-in header with human-figure avatar
+    ├── App.test.tsx
+    ├── App.integration.test.tsx    # skipped unless AUTH_API_BASE is set
+    ├── api/
+    │   └── client.ts               # in-memory access token; CSRF; Bearer on /registrations
+    ├── auth/
+    │   ├── msal.ts                 # Azure mode; memoryStorage
+    │   └── localPkce.ts            # Local mode; PKCE against :8082
+    └── components/
+        ├── HumanAvatar.tsx         # original SVG human-figure portrait
+        ├── ProtocolCompareCard.tsx
+        └── SecurityInspector.tsx

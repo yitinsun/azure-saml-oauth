@@ -1,0 +1,27 @@
+---
+description: Azure SAML and OAuth backend stack, dual filter chains, and test contract
+globs: backend/**,idp-server/**,auth-server/**
+alwaysApply: false
+---
+
+# Backend implementation contract
+
+Read `specs/greenfield/PRD.md`, `SYSTEM_DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. The HTTP contract is `specs/contracts/openapi.yaml`.
+
+## Stack
+
+Java 21, Spring Boot 4.2.1 parent, Spring Security 7.2.1, OpenSAML 5.2.3, Maven 3.6.3+, Web MVC, SAML2 starter, OAuth2 resource server, Actuator, `starter-test`, JaCoCo line coverage ≥ 0.80. Module root is `backend/`. Package `com.yitinsun.registration`. API DTOs are Java `record`s. Shibboleth Maven repository is required for OpenSAML 5.
+
+Do not add Lombok, Redis, Kafka, JJWT, or a checked-in private key. Do not mint a homemade JWT from a SAML session. Do not disable CSRF on the SAML chain. Greenfield v1 excluded springdoc.
+
+`application.yml` holds placeholders only: `AZURE_TENANT_ID`, `AZURE_API_CLIENT_ID`, and `AZURE_SAML_METADATA_URI`.
+
+## Domain
+
+SAML 2.0 Relying Party registration id is `azure`. Entra app role `app-admin` maps to `ROLE_ADMIN`. `/api/registrations/**` is a stateless resource server. Scopes are `registration.read`, `registration.write`, and `registration.admin`. A SAML session cookie does not authorize those routes.
+
+`GET /api/auth/me` requires the SAML session. `GET /api/registrations` requires `SCOPE_registration.read`. An unknown path returns **404**.
+
+## Tests
+
+Mandatory classes and cases in `TESTING_PLAN.md`, including `SamlOauthLocalFlowTest`. Gate 4 command: `mvn clean test` from `backend/`. Tests do not call Microsoft Entra ID, Docker, or Testcontainers.

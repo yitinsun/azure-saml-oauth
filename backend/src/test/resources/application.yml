@@ -1,0 +1,46 @@
+server:
+  port: 0
+
+spring:
+  security:
+    saml2:
+      relyingparty:
+        registration:
+          azure:
+            entity-id: "{baseUrl}/saml2/service-provider-metadata/{registrationId}"
+            acs:
+              location: "{baseUrl}/login/saml2/sso/{registrationId}"
+            assertingparty:
+              metadata-uri: classpath:saml/idp-metadata.xml
+            signing:
+              credentials:
+                - private-key-location: classpath:saml/sp.key
+                  certificate-location: classpath:saml/sp.crt
+            singlelogout:
+              url: "{baseUrl}/logout/saml2/slo"
+              binding: POST
+    oauth2:
+      resourceserver:
+        jwt:
+          audiences: api://test-api
+
+app:
+  frontend-origin: http://localhost:5173
+  jwt:
+    issuer: https://issuer.test
+    audience: api://test-api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState

@@ -1,0 +1,25 @@
+---
+description: React client — SAML session, in-memory OAuth token, CSRF, Vite proxy, human-figure avatar
+globs: frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend implementation contract
+
+Read `specs/frontend/PRD.md`, `DESIGN.md`, `TECH_STACK.md`, and `TESTING_PLAN.md` before changing matching files. Words come from `specs/domain/glossary.md`.
+
+## API
+
+The client calls only the operations in `specs/contracts/openapi.yaml`, plus the SAML browser redirects named in `specs/greenfield/PRD.md`. It sends `X-XSRF-TOKEN` on unsafe cookie methods, including `POST /logout`. It does not add password login or a second error shape.
+
+Keep the access token in memory. Do not write tokens to `localStorage`. MSAL uses `memoryStorage`. PKCE verifier may live in `sessionStorage` only for the local redirect round-trip.
+
+Dev traffic goes through the Vite proxy in `TECH_STACK.md`. Do not call `http://localhost:8081` from the browser.
+
+## Stack
+
+Node.js 24, React 19.3, TypeScript 7.1, Vite 8.4, Axios 1.23.0, `@azure/msal-browser` 5.32.0. Dependencies are the allow-list in `specs/frontend/TECH_STACK.md`. `withXSRFToken` is the boolean `true`. No UI kit and no analytics SDK.
+
+## UI
+
+Start this client only after backend Gate 4 is green. Follow `specs/frontend/DESIGN.md`, which takes style from [Control Center](https://www.controlcenter.com/). The signed-in header shows the original human-figure avatar. Show `detail` from a problem body. After SAML login, show the signed-in panel. Sign out starts SAML Single Logout.

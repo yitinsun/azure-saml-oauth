@@ -1,0 +1,14 @@
+.git
+.gitignore
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/target
+**/dist
+**/.vite
+**/*.iml
+.idea
+**/*.key
+**/*.pk8
+!backend/src/test/resources/saml/*.key
