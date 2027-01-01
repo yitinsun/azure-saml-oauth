@@ -23,7 +23,7 @@ v1 is a Spring Boot Relying Party and resource server plus a React page. Default
 | Reader | What they use the lab for |
 | --- | --- |
 | The person on the page | SAML sign-in, scoped API calls, sign-out. |
-| Someone running the lab | Start the SP and Vite in Azure mode, or the IdP, AS, SP, and Vite in local mode. |
+| Someone running the lab | Start the SP and Vite in Azure mode, or the IdP, AS, SP, and Vite in local mode. Open the hosted App Service URL for the same-site deploy. |
 | Someone reviewing the design | Dual filter chains, dotted scopes, in-memory tokens, CSRF on the SAML chain. |
 
 ### What a turn does
@@ -42,12 +42,12 @@ v1 is a Spring Boot Relying Party and resource server plus a React page. Default
 2. **OAuth authorizes the API.** `/api/registrations/**` requires a Bearer JWT with a dotted scope.
 3. **Access token in memory.** MSAL uses `memoryStorage`. Never `localStorage`.
 4. **CSRF on the SAML chain.** `csrf.spa()`. The SPA sends `X-XSRF-TOKEN` on `POST /logout`.
-5. **Same site.** Vite proxy locally. ACS and entity ID stay on `http://localhost:5173`.
+5. **Same site.** Vite proxy locally. Production SPA and API share one site. Local ACS and entity ID stay on `http://localhost:5173`.
 6. **PKCS#8 keys.** `sp.key` and `idp.key` stay out of git.
-7. **Legal paths only.** Named API, SAML, and health paths. Any other path is **404**.
+7. **Legal paths only.** Named API, SAML, health, and signed Swagger paths. Any other Spring path is **404**.
 8. **Tests do not call Entra ID.** `mvn clean test` from `backend/` is the gate. JaCoCo line coverage must be at least 0.80.
 9. **React starts after Gate 4.** A green `mvn clean test` from `backend/` means the backend is implemented. Then build the client. Page style follows [Control Center](https://www.controlcenter.com/). The signed-in header shows the original human-figure avatar.
-10. **The browser calls relative URLs.** Locally, Vite proxies `/api`, `/saml2`, `/login/saml2`, and `/logout` to `http://localhost:8081`.
+10. **The browser calls relative URLs.** Locally, Vite proxies `/api`, `/saml2`, `/login/saml2`, and `/logout` to `http://localhost:8081`. A hosted page is served from the same origin as the API.
 
 ## 3. How one session works
 
@@ -82,7 +82,7 @@ A problem body is `application/problem+json` with `type`, `title`, `status`, and
 
 ### Where the pieces sit
 
-Azure mode:
+Local Azure mode:
 
 ```mermaid
 flowchart LR
@@ -102,13 +102,33 @@ flowchart LR
   sp --> as
 ```
 
-The default profile reads `AZURE_TENANT_ID`, `AZURE_API_CLIENT_ID`, and `AZURE_SAML_METADATA_URI`. Do not copy secret values into notes, tickets, or the audit log.
+Hosted shape:
+
+```mermaid
+flowchart LR
+  browser[Browser] --> app[App Service same-site container]
+  app --> nginx[nginx :8080]
+  nginx --> api[SP and resource server :8081]
+  api --> entra[Microsoft Entra ID]
+```
+
+The default profile reads `AZURE_TENANT_ID`, `AZURE_API_CLIENT_ID`, and `AZURE_SAML_METADATA_URI`. Hosted SAML also names `AZURE_SAML_ENTITY_ID` and `SAML_SP_KEY`. Do not copy secret values into notes, tickets, or the audit log.
 
 ## 4. User manual
 
 ### 4.1 Before you open the page
 
 Follow `README.md` for the start commands. Stage 3 code is locked until `GATE2_APPROVAL.txt` contains `[APPROVED: …]`. After Gate 4, `start-dev.ps1` starts the processes.
+
+In short, for the local Azure loop:
+
+1. Set `AZURE_TENANT_ID`, `AZURE_API_CLIENT_ID`, and `AZURE_SAML_METADATA_URI`.
+2. From `backend/`, start `mvn spring-boot:run`.
+3. From `frontend/`, run `npm install` once if `node_modules` is missing, then `npm run dev`.
+4. Open `http://localhost:5173`. The dev server proxies `/api`, `/saml2`, `/login/saml2`, and `/logout` to `http://localhost:8081`.
+5. Local Swagger UI is `http://localhost:8081/swagger-ui.html`.
+
+The hosted page is the App Service URL in `README.md`. That container serves the React build and the API together.
 
 Stop each process with Ctrl+C in its terminal.
 
@@ -124,8 +144,8 @@ Wide content, max **60rem**, on a champagne page. Temper-mint header and footer.
 
 ### 4.3 Signing in and calling the API
 
-1. Open `http://localhost:5173`.
-2. Choose SAML sign-in and complete the IdP login.
+1. Open the page. Locally that is `http://localhost:5173`. Hosted, that is the App Service URL.
+2. Choose **Sign in with Entra ID (SAML 2.0)** and complete the IdP login.
 3. Confirm the avatar and name in the header.
 4. Call the registration API without a token and confirm **401**.
 5. Acquire a token and call the API again.
@@ -140,8 +160,11 @@ Press **Single Logout (SLO)**. The sign-in control returns.
 | --- | --- |
 | Vite `ECONNREFUSED` | The SP is down. Start it, then reload the Vite page. |
 | SAML login fails at startup | Confirm metadata URI and that the local IdP started before the SP. |
+| Hosted SAML returns **401** after Entra ID | Confirm `AZURE_SAML_METADATA_URI` is the app-specific federation metadata, and that the Entra app has a signing certificate. |
 | `/api/registrations` stays **401** after SAML | Acquire an access token. The session cookie is not enough. |
+| Swagger UI says it failed to load remote configuration | `GET /v3/api-docs/swagger-config` must return **200**. |
 | Port 8081 already in use | Stop the SP that is already listening, then start one process. |
+| The hosted page is blank | The SPA assets must load from the same App Service origin. Hard-refresh after a new image. |
 
 ## 5. What this version does not do
 

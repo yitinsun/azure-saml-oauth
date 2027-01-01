@@ -110,5 +110,21 @@
     "upstream_dependency": "specs/frontend/DESIGN.md",
     "upstream_dependency_hash": "5331E6AAD92675F40E670E4C9FC3669F4E4AF0BE911DC96EBB734F54255FCF60",
     "rationale": "The local IdP login page is a browser surface. DESIGN.md is the style source. Form action and field names stay on the existing IdP contract."
+  },
+  {
+    "timestamp": "2027-01-01T00:41:53Z",
+    "stage": "RELEASE",
+    "action_taken": "Added the same-site Dockerfile, deploy/nginx.conf, and deploy/start.sh. MSAL redirectUri now uses window.location.origin. Hosted App Service serves the React build and proxies the legal backend prefixes. Named settings only: AZURE_TENANT_ID, AZURE_API_CLIENT_ID, AZURE_SAML_METADATA_URI, AZURE_SAML_ENTITY_ID, SAML_SP_KEY, WEBSITES_PORT.",
+    "upstream_dependency": "specs/frontend/TECH_STACK.md",
+    "upstream_dependency_hash": "2D21454C5B6D9D7185EF076CF4E79B2D7CCA426836D91F13B31E63901A6C4682",
+    "rationale": "The v1 pick keeps the SPA and the API on one site. Hosted SAML needs an Entra identifier URI because azurewebsites.net cannot be registered as identifierUris. No secret values were written."
+  },
+  {
+    "timestamp": "2027-01-01T00:41:53Z",
+    "stage": "RELEASE",
+    "action_taken": "Updated README.md, .assets/SDD-Summary-Report.md, and .assets/Azure-SAML-OAuth-Guidelines.md with the hosted App Service origin, measured Gate 4 numbers, and named hosted settings. Checked the markdown tree; no generator spec was missing.",
+    "upstream_dependency": "README.md",
+    "upstream_dependency_hash": "FD5837011AC31D95CCBC910CC8E050A00E9C2FD37B42216DF10B82AB7F1206D8",
+    "rationale": "Operator docs follow the post-build hosted style of the reference repo. Coverage is copied from jacoco.csv. Secret values are named and not copied."
   }
 ]

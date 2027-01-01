@@ -12,7 +12,7 @@ export const msal = new PublicClientApplication({
   auth: {
     clientId: spaClientId,
     authority: `https://login.microsoftonline.com/${tenantId}`,
-    redirectUri: 'http://localhost:5173',
+    redirectUri: window.location.origin,
   },
   cache: {
     cacheLocation: 'memoryStorage',
