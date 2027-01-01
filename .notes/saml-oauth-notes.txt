@@ -26,3 +26,21 @@ then deploy this app from https://github.com/yitinsun/azure-saml-oauth to the Az
 then check all md files, update README.md, .assets\SDD-Summary-Report.md and .assets\Azure-SAML-OAuth-Guidelines.md,
 based on C:\dev\ws\github\agenticAI\control-center-registration\1\control-center-registration\.assets\*.md;
 If some file is missing, need to generate it; and then push it into https://github.com/yitinsun/azure-saml-oauth
+
+-----------------------------------------------------------------------------------
+The hosted app is running on paid Azure resources in subscription Azure subscription, 
+so it is accruing charges while those resources stay up. Cost Management has not posted a usage line yet 
+for December 30 through January 1, so there is no billed amount to read.
+
+Resource	  |         What is running	           |          List price
+----------------------------------------------------------------------------
+azure-saml-oauth-plan  |
+Linux B1, 1 instance, West US 2. The web app azure-saml-oauth is Running, Always On is on. |
+$0.017 per hour, about $12.41 per month
+----------------------------------------------------------------------------
+azuresamloauthacr |
+Container Registry Basic in East US. Stored image is about 163 MB of the included 10 GB. |
+$0.1666 per day, about $5 per month. Extra storage is not being charged.
+Together that is about $17 per month at public list prices, before tax, credits, or any subscription discount. 
+Stopping the website does not stop the plan charge. The B1 plan is billed for the instance for as long as the plan exists. 
+The other resource group, azure-signup-rg, contains only a free-services billing benefit and is not a second compute bill.
